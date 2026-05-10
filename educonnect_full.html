@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EduConnect — India's Student Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1a56db;--blue-dk:#1041ae;--blue-lt:#e8f0fe;--blue-xlt:#f0f5ff;
+  --indigo:#4338ca;--slate:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --bg:#f8fafc;--white:#fff;--gold:#f59e0b;--green:#10b981;--red:#ef4444;
+  --r:14px;--shadow:0 2px 16px rgba(0,0,0,.08);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--slate);min-height:100vh}
+h1,h2,h3,h4,h5{font-family:'Sora',sans-serif}
+button{font-family:'Nunito',sans-serif;cursor:pointer}
+input,textarea,select{font-family:'Nunito',sans-serif}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;padding-bottom:80px}
+.page.active{display:block}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5vw;height:62px;gap:12px;
+}
+.nav-logo{display:flex;align-items:center;gap:9px;font-family:'Sora',sans-serif;font-weight:800;font-size:1.15rem;color:var(--slate);text-decoration:none;cursor:pointer}
+.logo-box{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--indigo));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:7px 14px;border-radius:9px;font-size:.85rem;font-weight:600;background:none;border:none;color:var(--muted);transition:.15s}
+.nav-tab:hover{background:var(--blue-lt);color:var(--blue)}
+.nav-tab.active{background:var(--blue);color:#fff}
+.nav-credits{display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--blue-lt);border-radius:100px;font-size:.82rem;font-weight:700;color:var(--blue);white-space:nowrap}
+.hamburger{display:none;background:none;border:none;font-size:1.4rem;color:var(--slate)}
+
+/* ── MOBILE NAV ── */
+@media(max-width:640px){
+  .nav-tabs{display:none}
+  .hamburger{display:block}
+  .nav-credits span.label{display:none}
+}
+.mobile-menu{
+  display:none;position:fixed;top:62px;left:0;right:0;
+  background:#fff;border-bottom:1px solid var(--border);
+  z-index:199;padding:12px 5vw 16px;flex-direction:column;gap:6px;
+}
+.mobile-menu.open{display:flex}
+.mobile-menu .nav-tab{text-align:left;width:100%;padding:10px 14px}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--border);z-index:198;
+  justify-content:space-around;padding:8px 0;
+}
+@media(max-width:640px){.bottom-nav{display:flex}}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.65rem;font-weight:700;color:var(--muted);background:none;border:none;padding:4px 12px}
+.bnav-btn.active{color:var(--blue)}
+.bnav-btn span.icon{font-size:1.2rem}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--slate);color:#fff;padding:10px 20px;border-radius:100px;
+  font-size:.85rem;font-weight:600;opacity:0;transition:.3s;z-index:999;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── BTN ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;font-weight:700;font-size:.875rem;border:none;transition:.18s;cursor:pointer}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dk);transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,86,219,.3)}
+.btn-outline{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-outline:hover{background:var(--blue-lt)}
+.btn-sm{padding:6px 12px;font-size:.8rem;border-radius:8px}
+.btn-ghost{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--blue-lt);color:var(--blue);border-color:rgba(26,86,219,.2)}
+.btn-danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+.btn-danger:hover{background:#fee2e2}
+
+/* ── CARDS & LAYOUT ── */
+.container{max-width:1100px;margin:0 auto;padding:0 5vw}
+.section{padding:40px 0}
+.section-hd{margin-bottom:28px}
+.section-tag{display:inline-block;background:var(--blue-lt);color:var(--blue);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 11px;border-radius:100px;margin-bottom:10px}
+.section-title{font-size:1.5rem;font-weight:800;margin-bottom:6px}
+.section-sub{color:var(--muted);font-size:.9rem;line-height:1.6}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;transition:.2s}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(150deg,#eef2ff 0%,#f0f9ff 60%,var(--bg) 100%);
+  padding:64px 5vw 56px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(26,86,219,.07),transparent);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-lt);color:var(--blue);border:1px solid rgba(26,86,219,.18);padding:4px 14px;border-radius:100px;font-size:.78rem;font-weight:700;margin-bottom:22px}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:800;line-height:1.12;max-width:780px;margin:0 auto 18px}
+.hero h1 em{color:var(--blue);font-style:normal}
+.hero p{font-size:clamp(.95rem,2vw,1.1rem);color:var(--muted);max-width:520px;margin:0 auto 36px;line-height:1.7}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.stats-row{display:flex;gap:36px;justify-content:center;flex-wrap:wrap;padding-top:36px;border-top:1px solid var(--border)}
+.stat-box{text-align:center}
+.stat-n{font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--slate)}
+.stat-l{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+/* ── PROJECT CARD ── */
+.proj-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;transition:.2s}
+.proj-card:hover{box-shadow:var(--shadow);border-color:rgba(26,86,219,.15)}
+.proj-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.proj-title{font-size:.98rem;font-weight:700;line-height:1.35}
+.proj-college{font-size:.73rem;color:var(--blue);font-weight:700;margin-top:3px}
+.av{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--blue),var(--indigo));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.9rem}
+.proj-desc{font-size:.855rem;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{background:var(--blue-xlt);color:var(--blue);border-radius:100px;padding:2px 9px;font-size:.7rem;font-weight:700;border:1px solid rgba(26,86,219,.1)}
+.proj-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)}
+.upvote-btn{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:.83rem;font-weight:700;color:var(--muted);transition:.15s}
+.upvote-btn:hover,.upvote-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.contrib-ct{font-size:.8rem;color:var(--muted)}
+.proj-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:popIn .2s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:1.1rem;font-weight:800}
+.modal-close{background:var(--bg);border:none;width:32px;height:32px;border-radius:50%;font-size:1rem;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--border)}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:.82rem;font-weight:700;color:var(--slate);margin-bottom:6px}
+.form-input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:.9rem;transition:.15s;outline:none;background:#fff}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+textarea.form-input{resize:vertical;min-height:90px}
+.anon-toggle{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg);border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:.15s;margin-bottom:16px}
+.anon-toggle:hover{border-color:var(--blue)}
+.toggle-switch{width:38px;height:20px;background:var(--border);border-radius:100px;position:relative;transition:.2s;flex-shrink:0}
+.toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.anon-toggle.on .toggle-switch{background:var(--blue)}
+.anon-toggle.on .toggle-switch::after{left:20px}
+.anon-toggle .label{font-size:.85rem;font-weight:600}
+.anon-toggle .sublabel{font-size:.75rem;color:var(--muted)}
+
+/* ── Q&A ── */
+.qa-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;transition:.2s}
+.qa-card:hover{box-shadow:var(--shadow)}
+.qa-meta{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.badge{padding:2px 10px;border-radius:100px;font-size:.7rem;font-weight:700}
+.badge-anon{background:#fef3c7;color:#92400e}
+.badge-verified{background:#d1fae5;color:#065f46}
+.badge-staff{background:#ede9fe;color:#5b21b6}
+.qa-time{font-size:.75rem;color:var(--muted);margin-left:auto}
+.qa-q{font-weight:700;font-size:.97rem;margin-bottom:10px;line-height:1.4}
+.answers-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.answer-item{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:.855rem;color:var(--slate);line-height:1.6;border-left:3px solid var(--blue)}
+.answer-author{font-size:.72rem;color:var(--muted);margin-top:5px}
+.qa-footer{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap}
+.qa-upvote{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:.82rem;font-weight:700;color:var(--muted);transition:.15s}
+.qa-upvote:hover,.qa-upvote.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.qa-answer-btn{display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:8px;background:var(--blue-lt);border:none;font-size:.82rem;font-weight:700;color:var(--blue)}
+.qa-answer-btn:hover{background:var(--blue);color:#fff}
+
+/* ── LEADERBOARD ── */
+.lb-wrap{max-width:700px}
+.lb-row{display:flex;align-items:center;gap:14px;padding:14px 18px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;transition:.15s}
+.lb-row:hover{box-shadow:var(--shadow)}
+.lb-row.me{background:var(--blue-lt);border-color:rgba(26,86,219,.3)}
+.lb-rank{width:32px;text-align:center;font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;color:var(--muted);flex-shrink:0}
+.lb-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--indigo));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0}
+.lb-av.gold{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.lb-av.silver{background:linear-gradient(135deg,#94a3b8,#64748b)}
+.lb-av.bronze{background:linear-gradient(135deg,#d97706,#b45309)}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:700;font-size:.93rem}
+.lb-college{font-size:.75rem;color:var(--muted)}
+.lb-bar{flex:1;height:5px;background:var(--border);border-radius:100px;overflow:hidden;min-width:60px}
+.lb-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),var(--indigo))}
+.lb-cred{text-align:right;flex-shrink:0}
+.lb-num{font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;color:var(--blue)}
+.lb-lbl{font-size:.7rem;color:var(--muted)}
+
+/* ── PROFILE ── */
+.profile-header{background:linear-gradient(135deg,var(--blue),var(--indigo));border-radius:20px;padding:32px;color:#fff;margin-bottom:24px;text-align:center}
+.profile-av{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;margin:0 auto 12px;border:3px solid rgba(255,255,255,.4)}
+.profile-name-input{background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,.4);color:#fff;font-size:1.2rem;font-weight:700;font-family:'Sora',sans-serif;text-align:center;width:200px;outline:none;padding:4px 0}
+.profile-college-input{background:transparent;border:none;border-bottom:1.5px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);font-size:.85rem;font-family:'Nunito',sans-serif;text-align:center;width:240px;outline:none;padding:2px 0;margin-top:6px}
+.credit-big{font-size:2.4rem;font-weight:800;font-family:'Sora',sans-serif;margin-top:16px}
+.credit-lbl{font-size:.8rem;opacity:.7;margin-top:2px}
+.stats-mini{display:flex;gap:24px;justify-content:center;margin-top:20px}
+.sm-stat{text-align:center}
+.sm-stat-n{font-size:1.3rem;font-weight:800;font-family:'Sora',sans-serif}
+.sm-stat-l{font-size:.72rem;opacity:.7}
+.activity-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.activity-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.activity-desc{flex:1;font-size:.875rem;line-height:1.4}
+.activity-credit{font-family:'Sora',sans-serif;font-weight:800;color:var(--green);font-size:.9rem;flex-shrink:0}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:3rem;margin-bottom:12px}
+.empty h3{font-size:1.1rem;font-weight:700;color:var(--slate);margin-bottom:6px}
+.empty p{font-size:.875rem;line-height:1.6}
+
+/* ── SEARCH BAR ── */
+.search-bar{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.search-input{flex:1;min-width:200px;padding:10px 16px;border:1.5px solid var(--border);border-radius:10px;font-size:.9rem;outline:none;transition:.15s;background:#fff}
+.search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.08)}
+.filter-select{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:.85rem;outline:none;background:#fff;color:var(--slate);cursor:pointer}
+.filter-select:focus{border-color:var(--blue)}
+
+/* ── CREDIT PILL ── */
+.credit-pill{display:inline-flex;align-items:center;gap:4px;background:#ecfdf5;color:var(--green);border-radius:100px;padding:2px 9px;font-size:.72rem;font-weight:700}
+
+/* ── ANSWER FORM ── */
+.answer-form{margin-top:12px;display:none;flex-direction:column;gap:8px}
+.answer-form.open{display:flex}
+.answer-form textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:.875rem;resize:none;outline:none;height:80px;transition:.15s}
+.answer-form textarea:focus{border-color:var(--blue)}
+.answer-form-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease both}
+.d1{animation-delay:.07s}.d2{animation-delay:.14s}.d3{animation-delay:.21s}.d4{animation-delay:.28s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .hero{padding:44px 5vw 40px}
+  .stats-row{gap:20px}
+  .stat-n{font-size:1.4rem}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .modal{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="logo-box">🎓</div>EduConnect
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">Home</button>
+    <button class="nav-tab" onclick="showPage('projects')">🛒 Projects</button>
+    <button class="nav-tab" onclick="showPage('qa')">💬 Q&amp;A</button>
+    <button class="nav-tab" onclick="showPage('leaderboard')">🏆 Leaderboard</button>
+    <button class="nav-tab" onclick="showPage('profile')">👤 Profile</button>
+  </div>
+  <div class="nav-credits">⚡ <span id="navCredits">0</span> <span class="label">credits</span></div>
+  <button class="hamburger" onclick="toggleMobileMenu()">☰</button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <button class="nav-tab" onclick="showPage('home');closeMobileMenu()">🏠 Home</button>
+  <button class="nav-tab" onclick="showPage('projects');closeMobileMenu()">🛒 Projects</button>
+  <button class="nav-tab" onclick="showPage('qa');closeMobileMenu()">💬 Q&amp;A</button>
+  <button class="nav-tab" onclick="showPage('leaderboard');closeMobileMenu()">🏆 Leaderboard</button>
+  <button class="nav-tab" onclick="showPage('profile');closeMobileMenu()">👤 Profile</button>
+</div>
+
+<!-- ── BOTTOM NAV (mobile) ── -->
+<div class="bottom-nav">
+  <button class="bnav-btn active" onclick="showPage('home')"><span class="icon">🏠</span>Home</button>
+  <button class="bnav-btn" onclick="showPage('projects')"><span class="icon">🛒</span>Projects</button>
+  <button class="bnav-btn" onclick="showPage('qa')"><span class="icon">💬</span>Q&amp;A</button>
+  <button class="bnav-btn" onclick="showPage('leaderboard')"><span class="icon">🏆</span>Rank</button>
+  <button class="bnav-btn" onclick="showPage('profile')"><span class="icon">👤</span>Me</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge fade-up">🇮🇳 Pan-India Student Network</div>
+    <h1 class="fade-up d1">Where India's Students <em>Build Together</em></h1>
+    <p class="fade-up d2">Post projects, ask questions anonymously, earn Knowledge Credits and climb the national leaderboard — 100% free, forever.</p>
+    <div class="hero-btns fade-up d3">
+      <button class="btn btn-primary" onclick="showPage('projects')">🚀 Browse Projects</button>
+      <button class="btn btn-outline" onclick="showPage('qa')">💬 Ask a Question</button>
+    </div>
+    <div class="stats-row fade-up d4">
+      <div class="stat-box"><div class="stat-n" id="statProjects">0</div><div class="stat-l">Projects Posted</div></div>
+      <div class="stat-box"><div class="stat-n" id="statQA">0</div><div class="stat-l">Questions Asked</div></div>
+      <div class="stat-box"><div class="stat-n" id="statCredits">0</div><div class="stat-l">Credits Awarded</div></div>
+      <div class="stat-box"><div class="stat-n">Free</div><div class="stat-l">Always &amp; Forever</div></div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div class="section-hd">
+      <div class="section-tag">How It Works</div>
+      <h2 class="section-title">Three ways to level up</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px">🛒</div>
+        <h3 style="margin-bottom:8px">Post Projects</h3>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.6">Share what you're building, find collaborators, get upvotes. Every upvote on your project earns you <strong>+5 credits</strong>.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px">🎭</div>
+        <h3 style="margin-bottom:8px">Ask Anonymously</h3>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.6">No fear, no judgment. Post questions under a mask. Your identity stays private but credits still reach you — <strong>+20 per answer</strong>.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px">🏆</div>
+        <h3 style="margin-bottom:8px">Earn &amp; Rank</h3>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.6">Every action earns Knowledge Credits. Rise through the National Leaderboard. Staff verification gives <strong>+50 bonus credits</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest projects preview -->
+  <div class="container section" style="padding-top:0">
+    <div class="section-hd" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="section-tag">Latest Projects</div>
+        <h2 class="section-title" style="margin-bottom:0">Hot right now</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="showPage('projects')">See all →</button>
+    </div>
+    <div class="grid-2" id="homeProjectsGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: PROJECTS
+══════════════════════════════════════════ -->
+<div class="page" id="page-projects">
+  <div class="container section">
+    <div class="section-hd" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+      <div>
+        <div class="section-tag">Project Marketplace</div>
+        <h2 class="section-title">Student Projects</h2>
+        <p class="section-sub">Post your project or collaborate on someone else's.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('projectModal')">+ Post Project</button>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" id="projSearch" placeholder="🔍 Search projects, tags, colleges…" oninput="renderProjects()"/>
+      <select class="filter-select" id="projSort" onchange="renderProjects()">
+        <option value="new">Newest First</option>
+        <option value="top">Most Upvoted</option>
+        <option value="contrib">Most Contributors</option>
+      </select>
+    </div>
+    <div class="grid-2" id="projectsGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: Q&A
+══════════════════════════════════════════ -->
+<div class="page" id="page-qa">
+  <div class="container section">
+    <div class="section-hd" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+      <div>
+        <div class="section-tag">Anonymous Q&amp;A</div>
+        <h2 class="section-title">Ask Anything</h2>
+        <p class="section-sub">No silly questions. Ask anonymously and earn credits for every helpful answer.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('qaModal')">+ Ask Question</button>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" id="qaSearch" placeholder="🔍 Search questions…" oninput="renderQA()"/>
+      <select class="filter-select" id="qaFilter" onchange="renderQA()">
+        <option value="all">All Questions</option>
+        <option value="anon">Anonymous Only</option>
+        <option value="verified">Staff Verified</option>
+        <option value="unanswered">Unanswered</option>
+      </select>
+    </div>
+    <div id="qaList" style="display:flex;flex-direction:column;gap:14px;max-width:780px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: LEADERBOARD
+══════════════════════════════════════════ -->
+<div class="page" id="page-leaderboard">
+  <div class="container section">
+    <div class="section-hd">
+      <div class="section-tag">National Rankings</div>
+      <h2 class="section-title">Top Students in India 🇮🇳</h2>
+      <p class="section-sub">Ranked live by Knowledge Credits. Your position updates as you contribute.</p>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm lb-period-btn active" onclick="setLbPeriod('all',this)">All Time</button>
+      <button class="btn btn-ghost btn-sm lb-period-btn" onclick="setLbPeriod('week',this)">This Week</button>
+      <button class="btn btn-ghost btn-sm lb-period-btn" onclick="setLbPeriod('month',this)">This Month</button>
+    </div>
+    <div class="lb-wrap" id="lbContainer"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: PROFILE
+══════════════════════════════════════════ -->
+<div class="page" id="page-profile">
+  <div class="container section">
+    <div class="profile-header">
+      <div class="profile-av" id="profileAvatar">?</div>
+      <div>
+        <input class="profile-name-input" id="profileName" placeholder="Your Name" oninput="updateProfile()"/>
+      </div>
+      <div>
+        <input class="profile-college-input" id="profileCollege" placeholder="Your College / University" oninput="updateProfile()"/>
+      </div>
+      <div class="credit-big" id="profileCredits">0</div>
+      <div class="credit-lbl">Knowledge Credits</div>
+      <div class="stats-mini">
+        <div class="sm-stat"><div class="sm-stat-n" id="profileProjCount">0</div><div class="sm-stat-l">Projects</div></div>
+        <div class="sm-stat"><div class="sm-stat-n" id="profileQCount">0</div><div class="sm-stat-l">Questions</div></div>
+        <div class="sm-stat"><div class="sm-stat-n" id="profileRank">#—</div><div class="sm-stat-l">Rank</div></div>
+      </div>
+    </div>
+    <h3 style="margin-bottom:16px;font-size:1rem">📜 Credit Activity</h3>
+    <div id="activityFeed">
+      <div class="empty"><div class="empty-icon">📭</div><h3>No activity yet</h3><p>Post a project or answer a question to start earning credits.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- POST PROJECT MODAL -->
+<div class="overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">🛒 Post a Project</div>
+      <button class="modal-close" onclick="closeModal('projectModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Project Title *</label>
+      <input class="form-input" id="projTitle" placeholder="e.g. Smart Attendance via Face Recognition"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input class="form-input" id="projAuthor" placeholder="e.g. Priya S."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">College / University</label>
+      <input class="form-input" id="projCollege" placeholder="e.g. IIT Bombay"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <textarea class="form-input" id="projDesc" placeholder="What are you building? Who can contribute?"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (comma separated)</label>
+      <input class="form-input" id="projTags" placeholder="e.g. React, Node.js, ML"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Looking for contributors?</label>
+      <select class="form-input" id="projContrib">
+        <option value="1">Yes — 1 contributor needed</option>
+        <option value="2">Yes — 2-3 contributors needed</option>
+        <option value="5">Yes — 4+ contributors needed</option>
+        <option value="0">No — solo project</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="submitProject()">🚀 Post Project</button>
+  </div>
+</div>
+
+<!-- ASK QUESTION MODAL -->
+<div class="overlay" id="qaModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">💬 Ask a Question</div>
+      <button class="modal-close" onclick="closeModal('qaModal')">✕</button>
+    </div>
+    <div class="anon-toggle" id="anonToggle" onclick="toggleAnon()">
+      <div class="toggle-switch"></div>
+      <div>
+        <div class="label">Post Anonymously</div>
+        <div class="sublabel">Your name is hidden but credits still reach you</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Name (shown if not anonymous)</label>
+      <input class="form-input" id="qAuthor" placeholder="e.g. Rahul D."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Question *</label>
+      <textarea class="form-input" id="qText" placeholder="Ask anything — no question is too basic!" style="min-height:110px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (optional)</label>
+      <input class="form-input" id="qTags" placeholder="e.g. React, DSA, Career"/>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="submitQuestion()">📤 Post Question</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JS ENGINE
+══════════════════════════════════════════ -->
+<script>
+// ── STATE ──────────────────────────────────
+const state = {
+  credits: 0,
+  name: '',
+  college: '',
+  projects: [
+    {id:1,title:"Smart Attendance via Face Recognition",author:"Priya S.",college:"IIT Bombay",desc:"ML-powered attendance system using OpenCV and a React admin dashboard. Looking for ML and React contributors to expand the feature set.",tags:["ML","React","OpenCV"],upvotes:142,contributors:8,upvoted:false,ts:Date.now()-3600000*5},
+    {id:2,title:"Rural Telemedicine Bridge",author:"Arjun K.",college:"NIT Trichy",desc:"Low-bandwidth video consultation platform for rural clinics. Built on Node.js and WebRTC, targeting sub-2G connections across India.",tags:["Node.js","WebRTC","Healthcare"],upvotes:98,contributors:5,upvoted:false,ts:Date.now()-3600000*12},
+    {id:3,title:"Multilingual Exam Prep Bot",author:"Sneha R.",college:"BITS Pilani",desc:"WhatsApp-integrated chatbot answering UPSC and JEE questions in Hindi, Tamil, and English using open-source LLMs. 3000+ students using it.",tags:["NLP","Python","WhatsApp API"],upvotes:211,contributors:12,upvoted:false,ts:Date.now()-3600000*24},
+    {id:4,title:"Campus Carpooling Network",author:"Karan M.",college:"VIT Vellore",desc:"Real-time carpooling coordinator for university campuses. Google Maps API + Socket.io for live driver tracking.",tags:["Socket.io","Maps","React Native"],upvotes:67,contributors:3,upvoted:false,ts:Date.now()-3600000*36},
+    {id:5,title:"AgriPrice Predictor",author:"Divya I.",college:"ICAR-IARI Delhi",desc:"LSTM model predicting mandi prices 7 days ahead for 200+ crops. Helps farmers decide when to sell for maximum profit.",tags:["Python","LSTM","FastAPI"],upvotes:183,contributors:7,upvoted:false,ts:Date.now()-3600000*48},
+    {id:6,title:"Blind Cricket Scorer App",author:"Rahul D.",college:"Fergusson College, Pune",desc:"Audio-first scoring app for blind cricket matches with Hindi voice announcements and accessible UI design.",tags:["React Native","Accessibility","Hindi"],upvotes:55,contributors:2,upvoted:false,ts:Date.now()-3600000*60},
+  ],
+  questions: [
+    {id:1,anon:true,author:"Anonymous Student",question:"Why does my React component re-render even when props haven't changed? I'm using useState and it seems like every state update triggers all children.",tags:["React","Performance"],upvotes:34,upvoted:false,verified:true,ts:Date.now()-3600000*2,answers:[{text:"This usually happens because a new object or array reference is created on every parent render. Use React.memo() to wrap your component, and stabilise props with useMemo (for objects) and useCallback (for functions). Also check if you're creating new arrays/objects inline in JSX.",author:"Sneha R.",ts:Date.now()-3600000*1}]},
+    {id:2,anon:false,author:"Vikram S.",question:"Best way to deploy a Node.js app for free without it sleeping every 15 minutes?",tags:["Node.js","Deployment"],upvotes:21,upvoted:false,verified:false,ts:Date.now()-3600000*5,answers:[{text:"Railway.app's free tier stays awake unlike Render. Alternatively, set up a GitHub Action or a cron job that pings your service URL every 14 minutes — this keeps Render's free tier alive too.",author:"Arjun K.",ts:Date.now()-3600000*4}]},
+    {id:3,anon:true,author:"Anonymous Student",question:"Is it worth learning DSA if I want to go into product management after engineering?",tags:["Career","DSA","PM"],upvotes:58,upvoted:false,verified:true,ts:Date.now()-3600000*26,answers:[{text:"Yes — FAANG PM interviews include structured problem-solving rounds that benefit from DSA thinking. More importantly, DSA trains you to break down complex problems systematically, which is the core PM skill.",author:"Priya S.",ts:Date.now()-3600000*25},{text:"Also, working with engineers is much easier when you understand their world. You don't need to master algorithms — understanding complexity and trade-offs is enough.",author:"Divya I.",ts:Date.now()-3600000*20}]},
+    {id:4,anon:false,author:"Meera N.",question:"Which is better for a college final year project — a mobile app or a web app?",tags:["Career","Project"],upvotes:15,upvoted:false,verified:false,ts:Date.now()-3600000*40,answers:[]},
+  ],
+  activity: [],
+  lbPeriod: 'all',
+  nextProjId: 7,
+  nextQId: 5,
+};
+
+// ── PAGE NAVIGATION ─────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    const pages = ['home','projects','qa','leaderboard','profile'];
+    t.classList.toggle('active', pages[i] === id);
+  });
+  document.querySelectorAll('.bnav-btn').forEach((b,i) => {
+    const pages = ['home','projects','qa','leaderboard','profile'];
+    b.classList.toggle('active', pages[i] === id);
+  });
+  window.scrollTo(0,0);
+  if(id==='projects') renderProjects();
+  if(id==='qa') renderQA();
+  if(id==='leaderboard') renderLeaderboard();
+  if(id==='home') renderHome();
+  if(id==='profile') renderProfile();
+}
+
+// ── MOBILE MENU ─────────────────────────────────────────
+function toggleMobileMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
+function closeMobileMenu(){document.getElementById('mobileMenu').classList.remove('open')}
+
+// ── MODAL ─────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id)}));
+
+// ── TOAST ─────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ── CREDITS ───────────────────────────────────────────────
+function addCredits(n, reason){
+  state.credits+=n;
+  document.getElementById('navCredits').textContent=state.credits;
+  document.getElementById('profileCredits').textContent=state.credits;
+  state.activity.unshift({amount:n,reason,ts:Date.now()});
+  updateRank();
+}
+function updateRank(){
+  const all=[...getLeaderboardData()];
+  all.push({name:state.name||'You',credits:state.credits});
+  all.sort((a,b)=>b.credits-a.credits);
+  const rank=all.findIndex(x=>x.name===(state.name||'You'))+1;
+  document.getElementById('profileRank').textContent='#'+rank;
+}
+
+// ── FORMAT TIME ───────────────────────────────────────────
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+// ── AVATAR LETTER ─────────────────────────────────────────
+function avLetter(name){return (name||'?')[0].toUpperCase()}
+
+// ── HOME ──────────────────────────────────────────────────
+function renderHome(){
+  // Stats
+  const totalCredits=state.projects.reduce((a,p)=>a+p.upvotes*5,0)+state.questions.reduce((a,q)=>a+q.answers.length*20,0);
+  animCount('statProjects',state.projects.length);
+  animCount('statQA',state.questions.length);
+  animCount('statCredits',totalCredits);
+  // Top 4 projects
+  const top=[...state.projects].sort((a,b)=>b.upvotes-a.upvotes).slice(0,4);
+  document.getElementById('homeProjectsGrid').innerHTML=top.map(p=>projCardHTML(p,true)).join('');
+}
+function animCount(id,target){
+  const el=document.getElementById(id);let c=0;
+  const step=Math.ceil(target/30);
+  const iv=setInterval(()=>{c=Math.min(c+step,target);el.textContent=c;if(c>=target)clearInterval(iv)},30);
+}
+
+// ── PROJECTS ──────────────────────────────────────────────
+function projCardHTML(p,mini=false){
+  const tags=p.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  return `<div class="proj-card" id="pcard-${p.id}">
+    <div class="proj-top">
+      <div style="flex:1;min-width:0">
+        <div class="proj-title">${p.title}</div>
+        <div class="proj-college">${p.college||'—'}</div>
+      </div>
+      <div class="av" title="${p.author}">${avLetter(p.author)}</div>
+    </div>
+    <div class="proj-desc">${p.desc}</div>
+    <div class="tags">${tags}</div>
+    <div class="proj-footer">
+      <button class="upvote-btn${p.upvoted?' active':''}" onclick="upvoteProject(${p.id})">
+        ▲ <span id="puv-${p.id}">${p.upvotes}</span>
+      </button>
+      <span class="contrib-ct">👥 ${p.contributors} contributor${p.contributors!==1?'s':''}</span>
+    </div>
+    ${!mini?`<div class="proj-actions">
+      <button class="btn btn-ghost btn-sm" onclick="joinProject(${p.id})">🤝 Join Project</button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderProjects(){
+  const q=(document.getElementById('projSearch')||{}).value||'';
+  const sort=(document.getElementById('projSort')||{}).value||'new';
+  let list=[...state.projects];
+  if(q){const ql=q.toLowerCase();list=list.filter(p=>p.title.toLowerCase().includes(ql)||p.desc.toLowerCase().includes(ql)||p.tags.some(t=>t.toLowerCase().includes(ql))||(p.college||'').toLowerCase().includes(ql))}
+  if(sort==='top') list.sort((a,b)=>b.upvotes-a.upvotes);
+  else if(sort==='contrib') list.sort((a,b)=>b.contributors-a.contributors);
+  else list.sort((a,b)=>b.ts-a.ts);
+  const grid=document.getElementById('projectsGrid');
+  if(!list.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🔍</div><h3>No projects found</h3><p>Try a different search or be the first to post one!</p></div>`;return}
+  grid.innerHTML=list.map(p=>projCardHTML(p)).join('');
+}
+
+function upvoteProject(id){
+  const p=state.projects.find(x=>x.id===id);
+  if(!p) return;
+  if(p.upvoted){p.upvoted=false;p.upvotes--;toast('Upvote removed');}
+  else{p.upvoted=true;p.upvotes++;addCredits(5,'Received an upvote on "'+p.title.slice(0,30)+'…"');toast('⭐ +5 credits for the project author!');}
+  const btn=document.querySelector(`#pcard-${id} .upvote-btn`);
+  const cnt=document.getElementById('puv-'+id);
+  if(btn) btn.classList.toggle('active',p.upvoted);
+  if(cnt) cnt.textContent=p.upvotes;
+  // re-render home if visible
+  if(document.getElementById('page-home').classList.contains('active')) renderHome();
+}
+
+function joinProject(id){
+  const p=state.projects.find(x=>x.id===id);
+  if(!p) return;
+  p.contributors++;
+  toast('🤝 You joined "'+p.title.slice(0,25)+'…"');
+  renderProjects();
+}
+
+function submitProject(){
+  const title=document.getElementById('projTitle').value.trim();
+  const desc=document.getElementById('projDesc').value.trim();
+  if(!title||!desc){toast('⚠️ Title and description are required');return}
+  const tagsRaw=document.getElementById('projTags').value;
+  const tags=tagsRaw.split(',').map(t=>t.trim()).filter(Boolean).slice(0,5);
+  const contrib=parseInt(document.getElementById('projContrib').value)||0;
+  const author=document.getElementById('projAuthor').value.trim()||state.name||'Anonymous';
+  const college=document.getElementById('projCollege').value.trim()||state.college||'—';
+  const proj={id:state.nextProjId++,title,author,college,desc,tags,upvotes:0,contributors:contrib,upvoted:false,ts:Date.now()};
+  state.projects.unshift(proj);
+  addCredits(0,'Posted project "'+title.slice(0,30)+'"');
+  closeModal('projectModal');
+  document.getElementById('projTitle').value='';
+  document.getElementById('projDesc').value='';
+  document.getElementById('projTags').value='';
+  document.getElementById('projAuthor').value='';
+  document.getElementById('projCollege').value='';
+  toast('🎉 Project posted! Share it with friends.');
+  renderProjects();
+  document.getElementById('profileProjCount').textContent=state.projects.filter(p=>p.author===(state.name||'Anonymous')).length;
+}
+
+// ── Q&A ───────────────────────────────────────────────────
+let anonMode=false;
+function toggleAnon(){
+  anonMode=!anonMode;
+  document.getElementById('anonToggle').classList.toggle('on',anonMode);
+}
+
+function qaCardHTML(q){
+  const tags=q.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const answers=q.answers.map(a=>`
+    <div class="answer-item">
+      ${a.text}
+      <div class="answer-author">— ${a.author} · ${timeAgo(a.ts)}</div>
+    </div>`).join('');
+  return `<div class="qa-card" id="qcard-${q.id}">
+    <div class="qa-meta">
+      <span class="badge ${q.anon?'badge-anon':''}">${q.anon?'🎭 Anonymous':'👤 '+q.author}</span>
+      ${q.verified?'<span class="badge badge-verified">✓ Staff Verified</span>':''}
+      <span class="qa-time">${timeAgo(q.ts)}</span>
+    </div>
+    <div class="qa-q">${q.question}</div>
+    ${q.tags.length?`<div class="tags" style="margin-bottom:10px">${tags}</div>`:''}
+    ${q.answers.length?`<div class="answers-list">${answers}</div>`:'<div style="font-size:.8rem;color:var(--muted);margin-bottom:10px">No answers yet — be the first!</div>'}
+    <div class="qa-footer">
+      <button class="qa-upvote${q.upvoted?' active':''}" onclick="upvoteQ(${q.id})">▲ <span id="quv-${q.id}">${q.upvotes}</span></button>
+      <button class="qa-answer-btn" onclick="toggleAnswerForm(${q.id})">💬 Answer${q.answers.length?' ('+q.answers.length+')':''}</button>
+      <span class="credit-pill">+20 per answer</span>
+    </div>
+    <div class="answer-form" id="af-${q.id}">
+      <textarea placeholder="Write a helpful answer…" id="atxt-${q.id}"></textarea>
+      <div class="answer-form-btns">
+        <button class="btn btn-ghost btn-sm" onclick="toggleAnswerForm(${q.id})">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="submitAnswer(${q.id})">Post Answer (+20 ⚡)</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderQA(){
+  const q=(document.getElementById('qaSearch')||{}).value||'';
+  const filter=(document.getElementById('qaFilter')||{}).value||'all';
+  let list=[...state.questions];
+  if(q){const ql=q.toLowerCase();list=list.filter(x=>x.question.toLowerCase().includes(ql)||x.tags.some(t=>t.toLowerCase().includes(ql)))}
+  if(filter==='anon') list=list.filter(x=>x.anon);
+  if(filter==='verified') list=list.filter(x=>x.verified);
+  if(filter==='unanswered') list=list.filter(x=>x.answers.length===0);
+  list.sort((a,b)=>b.ts-a.ts);
+  const el=document.getElementById('qaList');
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-icon">💬</div><h3>No questions found</h3><p>Ask the first question!</p></div>`;return}
+  el.innerHTML=list.map(q=>qaCardHTML(q)).join('');
+}
+
+function upvoteQ(id){
+  const q=state.questions.find(x=>x.id===id);
+  if(!q) return;
+  if(q.upvoted){q.upvoted=false;q.upvotes--;}
+  else{q.upvoted=true;q.upvotes++;addCredits(5,'Your question got upvoted!');toast('⭐ +5 credits!')}
+  const btn=document.querySelector(`#qcard-${id} .qa-upvote`);
+  const cnt=document.getElementById('quv-'+id);
+  if(btn) btn.classList.toggle('active',q.upvoted);
+  if(cnt) cnt.textContent=q.upvotes;
+}
+
+function toggleAnswerForm(id){
+  const f=document.getElementById('af-'+id);
+  f.classList.toggle('open');
+  if(f.classList.contains('open')) document.getElementById('atxt-'+id).focus();
+}
+
+function submitAnswer(id){
+  const txt=document.getElementById('atxt-'+id).value.trim();
+  if(!txt){toast('⚠️ Write an answer first');return}
+  const q=state.questions.find(x=>x.id===id);
+  if(!q) return;
+  q.answers.push({text:txt,author:state.name||'You',ts:Date.now()});
+  addCredits(20,'Answered a question');
+  toast('🎉 +20 credits for your answer!');
+  renderQA();
+  document.getElementById('profileQCount').textContent=state.questions.filter(q=>q.answers.some(a=>a.author===(state.name||'You'))).length;
+}
+
+function submitQuestion(){
+  const text=document.getElementById('qText').value.trim();
+  if(!text){toast('⚠️ Question cannot be empty');return}
+  const author=anonMode?'Anonymous Student':(document.getElementById('qAuthor').value.trim()||state.name||'Anonymous Student');
+  const tagsRaw=document.getElementById('qTags').value;
+  const tags=tagsRaw.split(',').map(t=>t.trim()).filter(Boolean).slice(0,4);
+  state.questions.unshift({id:state.nextQId++,anon:anonMode,author,question:text,tags,upvotes:0,upvoted:false,verified:false,ts:Date.now(),answers:[]});
+  closeModal('qaModal');
+  document.getElementById('qText').value='';
+  document.getElementById('qTags').value='';
+  document.getElementById('qAuthor').value='';
+  anonMode=false;
+  document.getElementById('anonToggle').classList.remove('on');
+  toast('✅ Question posted!');
+  renderQA();
+}
+
+// ── LEADERBOARD ───────────────────────────────────────────
+function getLeaderboardData(){
+  return [
+    {name:"Sneha Reddy",college:"BITS Pilani",credits:4820,init:"S"},
+    {name:"Arjun Kumar",college:"IIT Bombay",credits:4210,init:"A"},
+    {name:"Priya Sharma",college:"NIT Trichy",credits:3990,init:"P"},
+    {name:"Vikram Singh",college:"IIT Delhi",credits:3450,init:"V"},
+    {name:"Meera Nair",college:"IIIT Hyderabad",credits:3100,init:"M"},
+    {name:"Rohan Patel",college:"IIT Madras",credits:2870,init:"R"},
+    {name:"Anjali Gupta",college:"VIT Vellore",credits:2550,init:"A"},
+    {name:"Karan Mehta",college:"IIT KGP",credits:2310,init:"K"},
+    {name:"Divya Iyer",college:"NIT Surathkal",credits:2100,init:"D"},
+    {name:"Rahul Das",college:"Jadavpur Univ",credits:1980,init:"R"},
+  ];
+}
+function setLbPeriod(p,btn){
+  state.lbPeriod=p;
+  document.querySelectorAll('.lb-period-btn').forEach(b=>b.classList.remove('active','btn-primary'));
+  btn.classList.add('active');
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  let data=getLeaderboardData();
+  // Add current user if they have credits
+  if(state.credits>0){
+    data.push({name:state.name||'You',college:state.college||'—',credits:state.credits,init:avLetter(state.name||'You'),isMe:true});
+    data.sort((a,b)=>b.credits-a.credits);
+    data=data.slice(0,12);
+  }
+  const medals=['🥇','🥈','🥉'];
+  const avClasses=['gold','silver','bronze'];
+  const max=data[0]?.credits||1;
+  document.getElementById('lbContainer').innerHTML=data.map((l,i)=>`
+    <div class="lb-row${l.isMe?' me':''}">
+      <div class="lb-rank">${i<3?medals[i]:'#'+(i+1)}</div>
+      <div class="lb-av${i<3?' '+avClasses[i]:''}">${l.init||l.name[0]}</div>
+      <div class="lb-info">
+        <div class="lb-name">${l.name}${l.isMe?' (You)':''}</div>
+        <div class="lb-college">${l.college}</div>
+      </div>
+      <div class="lb-bar"><div class="lb-fill" style="width:${Math.round(l.credits/max*100)}%"></div></div>
+      <div class="lb-cred">
+        <div class="lb-num">${l.credits.toLocaleString('en-IN')}</div>
+        <div class="lb-lbl">credits</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── PROFILE ───────────────────────────────────────────────
+function updateProfile(){
+  state.name=document.getElementById('profileName').value;
+  state.college=document.getElementById('profileCollege').value;
+  document.getElementById('profileAvatar').textContent=avLetter(state.name);
+}
+function renderProfile(){
+  document.getElementById('profileCredits').textContent=state.credits;
+  document.getElementById('profileProjCount').textContent=state.projects.filter(p=>p.author===(state.name||'__NONE__')).length;
+  document.getElementById('profileQCount').textContent=state.questions.filter(q=>q.answers.some(a=>a.author===(state.name||'__NONE__'))).length;
+  updateRank();
+  const icons={'Received an upvote':'⭐','Answered a question':'💬','Posted project':'📌','Your question got upvoted':'👍'};
+  const feed=document.getElementById('activityFeed');
+  if(!state.activity.length){
+    feed.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><h3>No activity yet</h3><p>Post a project or answer a question to start earning credits.</p></div>`;
+    return;
+  }
+  feed.innerHTML=state.activity.map(a=>{
+    const icon=Object.keys(icons).find(k=>a.reason.startsWith(k));
+    return `<div class="activity-card">
+      <div class="activity-icon" style="background:var(--blue-lt)">${icons[icon]||'⚡'}</div>
+      <div class="activity-desc"><strong>${a.reason}</strong><br><span style="font-size:.75rem;color:var(--muted)">${timeAgo(a.ts)}</span></div>
+      ${a.amount>0?`<div class="activity-credit">+${a.amount} ⚡</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
